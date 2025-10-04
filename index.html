@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equivalence Relation Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #fff;
+            color: #000;
+            padding: 20px 15px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 3px solid #000;
+            padding-bottom: 10px;
+        }
+
+        .input-section {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #000;
+            background: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .examples {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .examples-title {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background: #fff;
+            border: 2px solid #000;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin: 3px;
+        }
+
+        .example-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            color: #fff;
+            border: none;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: #333;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff;
+            border: 3px solid #000;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+            h1 {
+                font-size: 1.6em;
+            }
+            .example-btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Equivalence Relation Checker</h1>
+
+        <div class="examples">
+            <div class="examples-title">Load Example:</div>
+            <button class="example-btn" onclick="loadExample(1)">Example 1</button>
+            <button class="example-btn" onclick="loadExample(2)">Example 2</button>
+            <button class="example-btn" onclick="loadExample(3)">Example 3</button>
+            <button class="example-btn" onclick="loadExample(4)">Example 4</button>
+        </div>
+
+        <div class="input-section">
+            <label>Relation Pairs:</label>
+            <textarea id="relationInput" placeholder="(1,1)
+(2,2)
+(3,3)
+(1,2)
+(2,1)"></textarea>
+
+            <label>Domain:</label>
+            <input type="text" id="domain" placeholder="1,2,3">
+
+            <button class="btn" onclick="checkRelation()">Check Equivalence Relation</button>
+        </div>
+
+        <div id="result" class="result">Click "Check Equivalence Relation" to see results...</div>
+    </div>
+
+    <script>
+        function loadExample(num) {
+            const examples = {
+                1: {
+                    relation: `(1,1)
+(2,2)
+(3,3)
+(1,2)
+(2,1)`,
+                    domain: '1,2,3'
+                },
+                2: {
+                    relation: `(a,a)
+(b,b)
+(c,c)
+(d,d)
+(a,b)
+(b,a)
+(c,d)
+(d,c)`,
+                    domain: 'a,b,c,d'
+                },
+                3: {
+                    relation: `(1,1)
+(2,2)
+(3,3)
+(1,2)`,
+                    domain: '1,2,3'
+                },
+                4: {
+                    relation: `(0,0)
+(0,3)
+(0,6)
+(3,0)
+(3,3)
+(3,6)
+(6,0)
+(6,3)
+(6,6)
+(1,1)
+(1,4)
+(4,1)
+(4,4)
+(2,2)
+(2,5)
+(5,2)
+(5,5)`,
+                    domain: '0,1,2,3,4,5,6'
+                }
+            };
+
+            document.getElementById('relationInput').value = examples[num].relation;
+            document.getElementById('domain').value = examples[num].domain;
+        }
+
+        function checkRelation() {
+            const relationStr = document.getElementById('relationInput').value;
+            const domainStr = document.getElementById('domain').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                if (!relationStr.trim() || !domainStr.trim()) {
+                    resultDiv.textContent = 'Please enter both relation pairs and domain.';
+                    return;
+                }
+
+                const domain = domainStr.split(',').map(x => x.trim());
+                const relation = [];
+                
+                relationStr.split('\n').forEach(line => {
+                    line = line.trim();
+                    if (line) {
+                        const match = line.match(/\(([^,]+),([^)]+)\)/);
+                        if (match) {
+                            relation.push([match[1].trim(), match[2].trim()]);
+                        }
+                    }
+                });
+
+                if (relation.length === 0) {
+                    resultDiv.textContent = 'No valid pairs found. Use format: (a,b)';
+                    return;
+                }
+
+                let output = `EQUIVALENCE RELATION CHECK
+${'='.repeat(70)}
+
+Domain: {${domain.join(', ')}}
+Relation R: {${relation.map(([a,b]) => `(${a},${b})`).join(', ')}}
+
+`;
+
+                // Check REFLEXIVE
+                output += `PROPERTY 1: REFLEXIVE
+${'─'.repeat(70)}
+Definition: For all x in Domain, (x,x) must be in R
+
+`;
+                const missingReflexive = [];
+                domain.forEach(x => {
+                    const hasIt = relation.some(([a, b]) => a === x && b === x);
+                    if (hasIt) {
+                        output += `✓ (${x},${x}) is in R\n`;
+                    } else {
+                        output += `✗ (${x},${x}) is MISSING\n`;
+                        missingReflexive.push(x);
+                    }
+                });
+                const isReflexive = missingReflexive.length === 0;
+                output += `\nResult: ${isReflexive ? '✓ REFLEXIVE' : '✗ NOT REFLEXIVE'}\n\n`;
+
+                // Check SYMMETRIC
+                output += `PROPERTY 2: SYMMETRIC
+${'─'.repeat(70)}
+Definition: If (a,b) in R, then (b,a) must be in R
+
+`;
+                const missingSymmetric = [];
+                const checkedPairs = new Set();
+                relation.forEach(([a, b]) => {
+                    const pairKey = `${a},${b}`;
+                    const reversePairKey = `${b},${a}`;
+                    
+                    if (!checkedPairs.has(pairKey) && !checkedPairs.has(reversePairKey)) {
+                        if (a !== b) {
+                            const hasReverse = relation.some(([c, d]) => c === b && d === a);
+                            if (hasReverse) {
+                                output += `✓ (${a},${b}) and (${b},${a}) both in R\n`;
+                            } else {
+                                output += `✗ (${a},${b}) in R but (${b},${a}) MISSING\n`;
+                                missingSymmetric.push([b, a]);
+                            }
+                            checkedPairs.add(pairKey);
+                            checkedPairs.add(reversePairKey);
+                        }
+                    }
+                });
+                if (missingSymmetric.length === 0 && checkedPairs.size === 0) {
+                    output += `✓ All pairs are reflexive (symmetric by default)\n`;
+                }
+                const isSymmetric = missingSymmetric.length === 0;
+                output += `\nResult: ${isSymmetric ? '✓ SYMMETRIC' : '✗ NOT SYMMETRIC'}\n\n`;
+
+                // Check TRANSITIVE
+                output += `PROPERTY 3: TRANSITIVE
+${'─'.repeat(70)}
+Definition: If (a,b) and (b,c) in R, then (a,c) must be in R
+
+`;
+                const missingTransitive = [];
+                const transitiveChecks = [];
+                
+                relation.forEach(([a, b]) => {
+                    relation.forEach(([c, d]) => {
+                        if (b === c && a !== d) {
+                            const checkKey = `${a}-${b}-${d}`;
+                            if (!transitiveChecks.includes(checkKey)) {
+                                transitiveChecks.push(checkKey);
+                                const hasTransitive = relation.some(([e, f]) => e === a && f === d);
+                                if (hasTransitive) {
+                                    output += `✓ (${a},${b}) and (${b},${d}) in R, and (${a},${d}) in R\n`;
+                                } else {
+                                    output += `✗ (${a},${b}) and (${b},${d}) in R, but (${a},${d}) MISSING\n`;
+                                    missingTransitive.push([a, d]);
+                                }
+                            }
+                        }
+                    });
+                });
+                
+                if (transitiveChecks.length === 0) {
+                    output += `✓ No transitive pairs to check\n`;
+                }
+                
+                const isTransitive = missingTransitive.length === 0;
+                output += `\nResult: ${isTransitive ? '✓ TRANSITIVE' : '✗ NOT TRANSITIVE'}\n\n`;
+
+                // FINAL RESULT
+                const isEquivalence = isReflexive && isSymmetric && isTransitive;
+                output += `${'='.repeat(70)}
+CONCLUSION
+${'='.repeat(70)}
+
+`;
+                if (isEquivalence) {
+                    output += `✓✓✓ THIS IS AN EQUIVALENCE RELATION ✓✓✓
+
+All three properties satisfied:
+  ✓ Reflexive
+  ✓ Symmetric
+  ✓ Transitive
+`;
+
+                    // Generate equivalence classes
+                    const classes = {};
+                    const processed = new Set();
+                    
+                    domain.forEach(element => {
+                        if (!processed.has(element)) {
+                            const equivalentElements = new Set([element]);
+                            relation.forEach(([a, b]) => {
+                                if (a === element) {
+                                    equivalentElements.add(b);
+                                }
+                            });
+                            const classArray = Array.from(equivalentElements).sort();
+                            classArray.forEach(e => processed.add(e));
+                            classes[element] = classArray;
+                        }
+                    });
+
+                    output += '\nEQUIVALENCE CLASSES:\n';
+                    Object.keys(classes).forEach(key => {
+                        output += `[${key}] = {${classes[key].join(', ')}}\n`;
+                    });
+
+                } else {
+                    output += `✗✗✗ NOT AN EQUIVALENCE RELATION ✗✗✗
+
+Failed properties:
+`;
+                    if (!isReflexive) output += `\n  ✗ NOT Reflexive\n     Missing: ${missingReflexive.map(x => `(${x},${x})`).join(', ')}`;
+                    if (!isSymmetric) output += `\n  ✗ NOT Symmetric\n     Missing: ${missingSymmetric.map(([a,b]) => `(${a},${b})`).join(', ')}`;
+                    if (!isTransitive) output += `\n  ✗ NOT Transitive\n     Missing: ${missingTransitive.map(([a,b]) => `(${a},${b})`).join(', ')}`;
+                }
+
+                resultDiv.textContent = output;
+            } catch (e) {
+                resultDiv.textContent = `ERROR: ${e.message}`;
+            }
+        }
+
+        window.onload = function() {
+            loadExample(1);
+        };
+    </script>
+</body>
+</html>
